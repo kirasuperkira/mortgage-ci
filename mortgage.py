@@ -1,5 +1,4 @@
 def calculate_payment(principal, annual_rate, years):
-    """Ежемесячный аннуитетный платеж по ипотеке."""
     if principal <= 0:
         raise ValueError("Сумма кредита должна быть больше нуля")
     if annual_rate < 0:
