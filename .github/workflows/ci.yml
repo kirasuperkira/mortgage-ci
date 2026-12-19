@@ -1,15 +1,28 @@
 name: Mortgage CI
-
 on:
   push:
-    branches: [ "main" ]
-
+    branches: [ main ]
 jobs:
-  mortgage_test:
-    runs-on: ubuntu-latest
+  test:
+    runs-on: [self-hosted, product]
     steps:
       - uses: actions/checkout@v4
-      - name: Run check
+      - name: Run tests
         run: |
-          echo "Runner is online"
-          python3 --version
+          python3 -m venv .venv
+          . .venv/bin/activate
+          pip install -r requirements.txt
+          pytest -q
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, product]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy
+        run: |
+          sudo rsync -a --delete --exclude .git --exclude .venv --exclude .cache "$GITHUB_WORKSPACE"/ /opt/mortgage-ci/
+          sudo chown -R www-data:www-data /opt/mortgage-ci
+          sudo systemctl restart mortgage
+          sleep 2
+          curl -fsS http://127.0.0.1:8000/health
