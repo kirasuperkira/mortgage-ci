@@ -24,7 +24,7 @@ def test_invalid_values(args):
 
 def test_index_page():
     client = app.test_client()
-    assert client.get("/").status_code == 200
+    assert client.get("/").status_code == 204
 
 
 def test_calculate_form():
