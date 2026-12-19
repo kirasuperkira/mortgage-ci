@@ -1,0 +1,10 @@
+stages:
+  - test
+
+mortgage_test:
+  stage: test
+  tags:
+    - product
+  script:
+    - echo "Runner product-vm is online"
+    - python3 --version
